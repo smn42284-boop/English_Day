@@ -1,0 +1,4 @@
+export const demoDailyAnalytics=Array.from({length:30},(_,i)=>{const date=new Date(Date.UTC(2026,10,4+i)).toISOString().slice(0,10);return {date,participants:8+(i*7)%15,comments:6+(i*11)%17,reactions:12+(i*13)%30,favorites:3+(i*5)%10};});
+export function analyticsForRange(start:string,end:string){return demoDailyAnalytics.filter(d=>(!start||d.date>=start)&&(!end||d.date<=end));}
+export function dateRange(preset:string):{start:string;end:string}{if(preset==='This Week')return {start:'2026-11-30',end:'2026-12-03'};if(preset==='This Month')return {start:'2026-12-01',end:'2026-12-03'};return {start:'2026-01-01',end:'2026-12-03'};}
+export const demoDepartments=[{name:'Commercial',value:38},{name:'Supply Chain',value:29},{name:'People Team',value:18},{name:'Operations',value:15},{name:'Finance',value:12}];

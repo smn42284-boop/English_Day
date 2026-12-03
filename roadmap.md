@@ -1,0 +1,6 @@
+- [ ] Shared brand system and replaceable mock service layer
+- [ ] Employee daily feed, comments, likes, favorites, and activities
+- [ ] Admin activities, filters, content creation/editing, and moderation
+- [ ] Analytics dashboard with date controls and CSV exports
+- [ ] Public TV display with automatic community rotation and QR code
+- [ ] Rule tests and desktop/mobile interaction verification

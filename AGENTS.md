@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Application architecture
+- Keep routable pages in `src/routes`, reusable interface modules in `src/components/thrive`, domain types in `src/types`, and replaceable mock API operations in `src/services`; this preserves TanStack routing and a clean future REST boundary.
+- Use one root-mounted in-memory prototype provider across employee, admin, and display views; demo mutations must not pretend to persist or implement backend authentication.
+- Keep brand font, colors, and visual treatments in `src/styles.css` and the shared brand component; future brand asset swaps should not require page rewrites.
