@@ -20,10 +20,10 @@ export const demoComments: CommunityComment[] = [
   {id:'c4',postId:'p1',name:'Nay Lin',department:'Operations',initials:'NL',text:'We need to think outside the box to improve our process.',date:'2026-12-03T07:30:00Z',likes:22,liked:false,hidden:false},
   {id:'c5',postId:'w2',name:'May Thiri',department:'Commercial',initials:'MT',text:'A resilient team turns every challenge into an opportunity.',date:'2026-12-02T08:00:00Z',likes:16,liked:false,hidden:false},
 ];
-export function chronological(posts: LearningContent[]) { return [...posts].sort((a,b)=>b.date.localeCompare(a.date)); }
+export function chronological(posts: LearningContent[]) { return [...posts].sort((a,b)=>b.date.localeCompare(a.date) || (b.publishedAt??b.scheduledAt??'').localeCompare(a.publishedAt??a.scheduledAt??'')); }
 export function filterContent(posts: LearningContent[], filters: ContentFilters) { return chronological(posts).filter(p=>(!filters.search || `${p.content} ${p.definition}`.toLowerCase().includes(filters.search.toLowerCase())) && (!filters.category || p.category===filters.category) && (!filters.status || p.status===filters.status) && (!filters.start || p.date>=filters.start) && (!filters.end || p.date<=filters.end)); }
 export function validateSentence(sentence: string, target: string) { return sentence.toLowerCase().includes(target.toLowerCase()) ? null : "Your sentence doesn't include the word or phrase. Please try again."; }
-export function validateContent(input: ContentInput, posts: LearningContent[], editId?: string) { if(!input.content.trim() || !input.definition.trim() || !input.example.trim() || !input.date) return 'Please complete all required fields.'; if(posts.some(p=>p.id!==editId && p.category===input.category && p.date===input.date && p.status!=='Archived')) return `A ${input.category} already exists for this publication date. Choose another date.`; return null; }
+export function validateContent(input: ContentInput, _posts: LearningContent[], _editId?: string) { if(!input.content.trim() || !input.definition.trim() || !input.example.trim() || !input.date || (input.category==='WOD'&&!input.partOfSpeech.trim())) return 'Please complete all required fields.'; return null; }
 export function tvComments(comments: CommunityComment[]) { return [...comments].filter(c=>!c.hidden).sort((a,b)=>b.likes-a.likes || b.date.localeCompare(a.date)); }
 // Replace this adapter with the Node.js REST API. No network or persistence is implied.
 export const thriveApi = {
