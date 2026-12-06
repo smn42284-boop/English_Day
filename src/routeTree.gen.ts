@@ -11,9 +11,10 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as DisplayRouteImport } from './routes/display'
+import { Route as FavoritesRouteImport } from './routes/favorites'
+import { Route as MyActivitiesRouteImport } from './routes/my-activities'
 import { Route as AdminActivitiesRouteImport } from './routes/admin.activities'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
-import { Route as PostsIdRouteImport } from './routes/posts.$id'
 import { Route as AdminActivitiesIdRouteImport } from './routes/admin.activities_.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -26,6 +27,16 @@ const DisplayRoute = DisplayRouteImport.update({
   path: '/display',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FavoritesRoute = FavoritesRouteImport.update({
+  id: '/favorites',
+  path: '/favorites',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyActivitiesRoute = MyActivitiesRouteImport.update({
+  id: '/my-activities',
+  path: '/my-activities',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminActivitiesRoute = AdminActivitiesRouteImport.update({
   id: '/admin/activities',
   path: '/admin/activities',
@@ -34,11 +45,6 @@ const AdminActivitiesRoute = AdminActivitiesRouteImport.update({
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PostsIdRoute = PostsIdRouteImport.update({
-  id: '/posts/$id',
-  path: '/posts/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminActivitiesIdRoute = AdminActivitiesIdRouteImport.update({
@@ -50,26 +56,29 @@ const AdminActivitiesIdRoute = AdminActivitiesIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/display': typeof DisplayRoute
+  '/favorites': typeof FavoritesRoute
+  '/my-activities': typeof MyActivitiesRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/posts/$id': typeof PostsIdRoute
   '/admin/activities/$id': typeof AdminActivitiesIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/display': typeof DisplayRoute
+  '/favorites': typeof FavoritesRoute
+  '/my-activities': typeof MyActivitiesRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/posts/$id': typeof PostsIdRoute
   '/admin/activities/$id': typeof AdminActivitiesIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/display': typeof DisplayRoute
+  '/favorites': typeof FavoritesRoute
+  '/my-activities': typeof MyActivitiesRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
-  '/posts/$id': typeof PostsIdRoute
   '/admin/activities_/$id': typeof AdminActivitiesIdRoute
 }
 export interface FileRouteTypes {
@@ -77,34 +86,38 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/display'
+    | '/favorites'
+    | '/my-activities'
     | '/admin/activities'
     | '/admin/dashboard'
-    | '/posts/$id'
     | '/admin/activities/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/display'
+    | '/favorites'
+    | '/my-activities'
     | '/admin/activities'
     | '/admin/dashboard'
-    | '/posts/$id'
     | '/admin/activities/$id'
   id:
     | '__root__'
     | '/'
     | '/display'
+    | '/favorites'
+    | '/my-activities'
     | '/admin/activities'
     | '/admin/dashboard'
-    | '/posts/$id'
     | '/admin/activities_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   DisplayRoute: typeof DisplayRoute
+  FavoritesRoute: typeof FavoritesRoute
+  MyActivitiesRoute: typeof MyActivitiesRoute
   AdminActivitiesRoute: typeof AdminActivitiesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
-  PostsIdRoute: typeof PostsIdRoute
   AdminActivitiesIdRoute: typeof AdminActivitiesIdRoute
 }
 
@@ -124,6 +137,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DisplayRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/favorites': {
+      id: '/favorites'
+      path: '/favorites'
+      fullPath: '/favorites'
+      preLoaderRoute: typeof FavoritesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-activities': {
+      id: '/my-activities'
+      path: '/my-activities'
+      fullPath: '/my-activities'
+      preLoaderRoute: typeof MyActivitiesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/activities': {
       id: '/admin/activities'
       path: '/admin/activities'
@@ -136,13 +163,6 @@ declare module '@tanstack/react-router' {
       path: '/admin/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/posts/$id': {
-      id: '/posts/$id'
-      path: '/posts/$id'
-      fullPath: '/posts/$id'
-      preLoaderRoute: typeof PostsIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/activities_/$id': {
@@ -158,9 +178,10 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   DisplayRoute: DisplayRoute,
+  FavoritesRoute: FavoritesRoute,
+  MyActivitiesRoute: MyActivitiesRoute,
   AdminActivitiesRoute: AdminActivitiesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
-  PostsIdRoute: PostsIdRoute,
   AdminActivitiesIdRoute: AdminActivitiesIdRoute,
 }
 export const routeTree = rootRouteImport

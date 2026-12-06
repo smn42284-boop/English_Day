@@ -33,8 +33,3 @@ use the editor.
 - Keep routable pages in `src/routes`, reusable interface modules in `src/components/thrive`, domain types in `src/types`, and replaceable mock API operations in `src/services`; this preserves TanStack routing and a clean future REST boundary.
 - Use one root-mounted in-memory prototype provider across employee, admin, and display views; demo mutations must not pretend to persist or implement backend authentication.
 - Keep brand font, colors, and visual treatments in `src/styles.css` and the shared brand component; future brand asset swaps should not require page rewrites.
-
-- Keep theme preference in a root-mounted theme provider; only the theme may use local storage because learning mutations remain session-only.
-- Use unique post-ID routes for employee conversations and main-page filters for favorites; this keeps comment scope and deep links aligned without duplicate employee pages.
-- Centralize date/time conversion and publication input validation in the publishing service; never advance schedules or send notifications from browser timers because the external backend owns publication events.
-- Keep Outlook rendering pure and document its REST/outbox contract; no Graph credentials or simulated delivery enter the frontend.
