@@ -28,6 +28,11 @@ export function preparePublication(input: ContentInput, mode: PublishingMode, ti
   return { ...base, scheduledAt, status: draft ? 'Draft' : 'Scheduled' };
 }
 
+export function applyContentInput(post: LearningContent, input: ContentInput): LearningContent {
+  const { scheduledAt: _scheduledAt, publishedAt: _publishedAt, ...base } = post;
+  return { ...base, ...input };
+}
+
 // The backend owns this transition and notification outbox. Never call on a browser timer.
 export function publicationNotificationEvent(post: LearningContent, previousStatus: LearningContent['status']) {
   if (post.status !== 'Published' || previousStatus === 'Published' || !post.publishedAt) return null;

@@ -1,6 +1,18 @@
-# Pixel Perfect Replica
+# THRIVE – MY ENGLISH DAY
 
-Implement exactly the screenshot and nothing else
+Corporate social-learning frontend for Coca-Cola Pinya Beverages Myanmar.
+
+## Interfaces
+- `/`: words, phrases, saved favorites, search, and little wins.
+- `/posts/:id`: original learning entry, isolated comments, sorting, and fixed composer.
+- `/admin/activities`: content management, drafts, Publish Now, and Myanmar-time scheduling.
+- `/admin/activities/:id`: editing and comment moderation.
+- `/admin/dashboard`: illustrative engagement reports and CSV exports.
+- `/display`: read-only TV view, automatic community rotation, QR, and offline recovery.
+
+Light/dark preference is remembered; learning data changes are in-memory and reset on reload. No database, employee authentication, automatic scheduled publication, or Outlook delivery is connected. All participant statistics are illustrative.
+
+See [publishing and Outlook integration](docs/publishing-integration.md) for the separate Node.js, Azure Cosmos DB, Microsoft Entra ID, and Microsoft Graph handoff. Brand fonts and colors are configurable in `src/styles.css`; the shared brand uses `public/logo.png`.
 
 This project was built with [Lovable](https://lovable.dev).
 

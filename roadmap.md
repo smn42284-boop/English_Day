@@ -1,7 +1,7 @@
-- [ ] Shared light/dark themes and subtle THRIVE decorations
-- [ ] Centered employee feed, little wins, compact filters and inline favorites
-- [ ] Dedicated per-entry comments and fixed mobile composer
-- [ ] Multiple publications, Publish Now, Myanmar date/time scheduling and editing
-- [ ] Outlook email template and separate backend integration contract
-- [ ] Preserve dashboard and TV behavior; verify desktop/mobile flows and rule tests
+- [x] Shared light/dark themes and subtle THRIVE decorations
+- [x] Centered employee feed, little wins, compact filters and inline favorites
+- [x] Dedicated per-entry comments and fixed mobile composer
+- [x] Multiple publications, Publish Now, Myanmar date/time scheduling and editing
+- [x] Outlook email template and separate backend integration contract
+- [x] Preserve dashboard and TV behavior; verify desktop/mobile flows and rule tests
 - [ ] Live automatic scheduling and Outlook delivery — blocked on separate Node.js backend and Microsoft administrator-approved recipient source
