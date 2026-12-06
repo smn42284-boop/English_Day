@@ -1,6 +1,7 @@
-- [x] Shared brand system and replaceable mock service layer
-- [x] Employee daily feed, comments, likes, favorites, and activities
-- [x] Admin activities, filters, content creation/editing, and moderation
-- [x] Analytics dashboard with date controls and CSV exports
-- [x] Public TV display with automatic community rotation and QR code
-- [x] Rule tests and desktop/mobile interaction verification
+- [x] Shared light/dark themes and subtle THRIVE decorations
+- [x] Centered employee feed, little wins, compact filters and inline favorites
+- [x] Dedicated per-entry comments and fixed mobile composer
+- [x] Multiple publications, Publish Now, Myanmar date/time scheduling and editing
+- [x] Outlook email template and separate backend integration contract
+- [x] Preserve dashboard and TV behavior; verify desktop/mobile flows and rule tests
+- [ ] Live automatic scheduling and Outlook delivery — blocked on separate Node.js backend and Microsoft administrator-approved recipient source

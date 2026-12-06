@@ -3,8 +3,8 @@ import { demoPosts, demoComments, chronological, validateSentence, validateConte
 import type { ContentInput } from '@/types/thrive';
 const input:ContentInput={content:'Test',category:'WOD',pronunciation:'',partOfSpeech:'Noun',definition:'A test definition.',example:'A test sentence.',date:'2026-12-03',status:'Draft'};
 describe('THRIVE learning rules',()=>{
- it('allows only one word per publication date',()=>{expect(validateContent(input,demoPosts)).toContain('A WOD already exists');});
- it('allows only one phrase per publication date',()=>{expect(validateContent({...input,category:'POD'},demoPosts)).toContain('A POD already exists');});
+ it('allows multiple words on the same publication date',()=>{expect(validateContent(input,demoPosts)).toBeNull();});
+ it('allows multiple phrases on the same publication date',()=>{expect(validateContent({...input,category:'POD'},demoPosts)).toBeNull();});
  it('allows a word and a phrase on the same date',()=>{expect(validateContent({...input,category:'POD'},demoPosts.filter(p=>p.category==='WOD'))).toBeNull();});
  it('allows an existing item to retain its date while being edited',()=>{expect(validateContent(input,demoPosts,'w1')).toBeNull();});
  it('validates a target word without modifying the original sentence',()=>{const sentence='That is PLAUSIBLE. Plausible, indeed!';expect(validateSentence(sentence,'Plausible')).toBeNull();expect(sentence).toBe('That is PLAUSIBLE. Plausible, indeed!');});

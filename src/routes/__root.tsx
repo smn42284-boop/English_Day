@@ -14,6 +14,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { ThriveProvider } from "@/components/thrive/provider";
 import { Toaster } from "@/components/ui/sonner";
+import { ThemeProvider } from "@/components/thrive/theme";
 
 function NotFoundComponent() {
   return (
@@ -128,10 +129,10 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <ThriveProvider>
+      <ThemeProvider><ThriveProvider>
         <Outlet />
         <Toaster position="bottom-right" richColors />
-      </ThriveProvider>
+      </ThriveProvider></ThemeProvider>
     </QueryClientProvider>
   );
 }
