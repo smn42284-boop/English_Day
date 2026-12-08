@@ -14,12 +14,12 @@ const buttonVariants = cva(
         outline:
           "border border-border bg-card shadow-sm hover:border-[var(--border-hover)] hover:bg-accent hover:text-accent-foreground",
         secondary: "border border-border bg-secondary text-secondary-foreground shadow-sm hover:border-[var(--border-hover)] hover:bg-secondary/80",
-        ghost: "border border-transparent hover:border-border hover:bg-accent hover:text-accent-foreground",
+        ghost: "border border-transparent text-foreground dark:border-border hover:border-[var(--border-hover)] hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
         mint: "bg-mint text-ink hover:bg-mint/80",
         orange: "bg-orange text-ink hover:bg-orange/80",
         dark: "border border-border bg-ink text-ink-foreground hover:border-[var(--border-hover)] hover:bg-ink/90",
-        reaction: "text-muted-foreground hover:bg-red-soft hover:text-primary data-[active=true]:text-primary",
+        reaction: "border border-transparent dark:border-border text-muted-foreground hover:border-[var(--border-hover)] hover:bg-red-soft hover:text-primary data-[active=true]:text-primary",
       },
       size: {
         default: "h-9 px-4 py-2",

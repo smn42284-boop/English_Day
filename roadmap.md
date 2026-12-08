@@ -5,3 +5,9 @@
 - [x] Outlook email template and separate backend integration contract
 - [x] Preserve dashboard and TV behavior; verify desktop/mobile flows and rule tests
 - [ ] Live automatic scheduling and Outlook delivery — blocked on separate Node.js backend and Microsoft administrator-approved recipient source
+- [ ] Brighter rendered dark borders and theme-invariant dice; preserve boxed hero and refine decoration balance
+- [ ] Preserve employee filters/comments and refine composer sizing
+- [ ] Edit existing entries without publishing options; retain status and editable schedules
+- [ ] TV complete long-comment slides, adaptive reading time, and truthful sample statistics
+- [ ] Verify themes, responsive views, employee/admin flows and regression tests
+- [ ] Real TV database statistics/live feed — blocked on separate Node.js display API

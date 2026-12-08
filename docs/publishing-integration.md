@@ -32,3 +32,14 @@ An Azure timer-triggered worker or equivalent backend job claims due Scheduled r
 6. Return notification state separately (`pending`, `accepted`, `failed`); never let the frontend claim delivery on a successful local save. The prototype sends no emails.
 
 Power Automate is an alternative consumer of the same secured, idempotent publication event when preferred by the company's Microsoft 365 environment. Do not implement both consumers sending the same event.
+
+## Public TV display connection
+Set the build-time public configuration `VITE_THRIVE_DISPLAY_API_URL` to the approved HTTPS display endpoint (or same-origin public path). It must be a sanitized public endpoint, not a privileged endpoint or a URL containing credentials. Allow the deployed frontend origin through CORS. Leave it unset for explicitly labeled prototype data. The browser validates responses, polls every 30 seconds, retries on reconnection, shows loading/failure state, and retains the last successful snapshot; a failed live request never falls back to sample figures.
+
+Return `{ posts: LearningContent[], comments: CommunityComment[], stats: { participants: number, expressions: number, reactions: number }, updatedAt: ISO8601 }`. Counts must be nonnegative integers computed by the backend, not sums of frontend estimates. `participants` counts distinct approved participating employee IDs, `expressions` counts approved comments on published content, and `reactions` counts actual active post/comment heart relationships under the same scope. `updatedAt` is the backend snapshot timestamp. Only public-approved display identity fields may enter comments; never include emails, tokens, or private directory identifiers. The frontend defensively removes hidden comments and unpublished content. Production posts/comments should supply neutral `liked` and `favorite` booleans; a public TV is not an employee session.
+
+Prototype counts reflect the visible sample records and are labeled sample data; sample participant deduplication uses names/departments only because the prototype has no employee identity system. This is not a production identity rule.
+
+The Community Wall measures actual text against available screen space, widens cards before splitting, preserves every whitespace/word in consecutive parts, and uses adaptive 8–30 second durations. All parts refer to a single original comment record; no records or employee text are changed. Highest likes and then recency determine ordering. Extremely long unbroken tokens remain whole and wrap visually.
+
+Existing-entry edits retain Draft, Published, or Archived status. Scheduled edits can update their date/time while remaining Scheduled. They do not create publication events. The Activities Publish action and Add New workflow remain the explicit publication boundaries.

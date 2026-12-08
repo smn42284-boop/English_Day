@@ -33,6 +33,12 @@ export function applyContentInput(post: LearningContent, input: ContentInput): L
   return { ...base, ...input };
 }
 
+// Existing-entry edits never publish drafts, archive content, or create new events.
+export function prepareContentEdit(post: LearningContent, input: ContentInput, time: string, now = new Date()): ContentInput {
+  if (post.status === 'Scheduled') return preparePublication(input, 'later', time, false, now);
+  return { ...input, status: post.status, date: post.date, ...(post.publishedAt ? { publishedAt: post.publishedAt } : {}) };
+}
+
 // The backend owns this transition and notification outbox. Never call on a browser timer.
 export function publicationNotificationEvent(post: LearningContent, previousStatus: LearningContent['status']) {
   if (post.status !== 'Published' || previousStatus === 'Published' || !post.publishedAt) return null;

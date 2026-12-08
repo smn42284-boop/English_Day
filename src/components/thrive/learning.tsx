@@ -37,6 +37,15 @@ export function Community({ post }: { post: LearningContent }) {
     adjust(); viewport?.addEventListener('resize', adjust); viewport?.addEventListener('scroll', adjust);
     return () => { viewport?.removeEventListener('resize', adjust); viewport?.removeEventListener('scroll', adjust); };
   }, []);
+  useEffect(() => {
+    const element = dock.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => {
+      element.closest('.conversation-page')?.setAttribute('style', `padding-bottom: ${element.offsetHeight + 32}px`);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setError(''); setBusy(true);
     try { await addComment(post.id, sentence); setSentence(''); setSort('newest'); } catch (e) { setError(e instanceof Error ? e.message : 'Please try again.'); } finally { setBusy(false); }

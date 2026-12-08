@@ -38,3 +38,6 @@ use the editor.
 - Use unique post-ID routes for employee conversations and main-page filters for favorites; this keeps comment scope and deep links aligned without duplicate employee pages.
 - Centralize date/time conversion and publication input validation in the publishing service; never advance schedules or send notifications from browser timers because the external backend owns publication events.
 - Keep Outlook rendering pure and document its REST/outbox contract; no Graph credentials or simulated delivery enter the frontend.
+- Measure available TV wall space before grouping or splitting whole-word slides; keep presentation-only parts consecutive and schedule rotation by reading duration so original comments remain intact.
+- Validate public display API payloads and preserve the last successful live snapshot on errors; never substitute prototype statistics for failed live requests.
+- Existing-entry saves preserve publication status; only creation and explicit Activities publication actions may publish, preventing accidental republishing while editing.
