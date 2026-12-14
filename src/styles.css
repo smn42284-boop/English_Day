@@ -9,7 +9,42 @@
  --color-background:var(--background); --color-foreground:var(--foreground); --color-card:var(--card); --color-card-foreground:var(--foreground); --color-popover:var(--card); --color-popover-foreground:var(--foreground); --color-primary:var(--primary); --color-primary-foreground:var(--ink-foreground); --color-secondary:var(--secondary); --color-secondary-foreground:var(--foreground); --color-muted:var(--muted); --color-muted-foreground:var(--muted-foreground); --color-accent:var(--mint-soft); --color-accent-foreground:var(--foreground); --color-destructive:var(--primary); --color-destructive-foreground:var(--ink-foreground); --color-border:var(--border); --color-input:var(--border); --color-ring:var(--mint); --color-ink:var(--ink); --color-ink-foreground:var(--ink-foreground); --color-mint:var(--mint); --color-mint-soft:var(--mint-soft); --color-orange:var(--orange); --color-orange-soft:var(--orange-soft); --color-red-soft:var(--red-soft); --color-success:var(--success); --color-sidebar:var(--ink); --color-sidebar-foreground:var(--ink-foreground); --color-sidebar-accent:var(--dark-muted); --color-sidebar-accent-foreground:var(--ink-foreground); --color-sidebar-border:var(--dark-border); --color-sidebar-ring:var(--mint); --color-sidebar-primary:var(--mint); --color-sidebar-primary-foreground:var(--ink);
 }
 :root {
- --radius: .5rem; --background:oklch(from #F8F6F2 l c h); --foreground:oklch(.19 .003 80); --card:oklch(1 0 0); --primary:oklch(from #F3261E l c h); --secondary:oklch(.95 .003 80); --muted:oklch(.953 .004 260); --muted-foreground:oklch(.51 .008 260); --border:oklch(.89 .005 260); --border-hover:oklch(.76 .008 260); --divider:oklch(.91 .004 260); --ink:oklch(from #080808 l c h); --ink-foreground:oklch(.993 .002 80); --mint:oklch(from #55D6B5 l c h); --mint-soft:oklch(.956 .035 170); --orange:oklch(from #FF9800 l c h); --orange-soft:oklch(.962 .04 70); --red-soft:oklch(.962 .023 29); --success:oklch(.48 .1 165); --dark-muted:oklch(.24 .003 80); --dark-border:oklch(.36 .004 80); --shadow-soft:0 3px 18px oklch(.15 0 0 / .035); --hero-bg:oklch(from #151514 l c h); --hero-fg:oklch(from #F8F6F2 l c h); --hero-muted:oklch(.78 .005 80); --hero-border:oklch(.28 .004 80); --dice-shadow:0 8px 12px oklch(.06 0 0 / .18); --hero-accent-mint:oklch(from #55D6B5 l c h); --hero-accent-orange:oklch(from #FF9800 l c h); --decor-mint:oklch(.62 .145 168); --decor-red:oklch(.58 .22 27); --decor-orange:oklch(.68 .18 58); --decor-yellow:oklch(.76 .16 88); --decor-teal:oklch(.56 .12 195); --decor-opacity:.32; --decor-opacity-strong:.44;
+ --radius: .5rem; 
+ --background:oklch(from #F8F6F2 l c h);
+  --foreground:oklch(.19 .003 80); 
+  --card:oklch(1 0 0); 
+  --primary:#ed2b21; 
+  --secondary:oklch(.95 .003 80); 
+  --muted:oklch(.953 .004 260);
+   --muted-foreground:oklch(41.557% 0.00923 260.785); 
+   --border:oklch(.89 .005 260); 
+   --border-hover:oklch(.76 .008 260); 
+   --divider:oklch(.91 .004 260); 
+   --ink:oklch(from #080808 l c h); 
+   --ink-foreground:oklch(.993 .002 80); 
+   --mint:oklch(from #55D6B5 l c h); 
+   --mint-soft:oklch(.956 .035 170); 
+   --orange:oklch(from #FF9800 l c h);
+  --orange-soft:oklch(.962 .04 70);
+     --red-soft:oklch(.962 .023 29); 
+     --success:oklch(62.783% 0.10066 169.936);
+      --dark-muted:oklch(79.802% 0.08344 66.727); 
+      --dark-border:oklch(.36 .004 80); 
+      --shadow-soft:0 3px 18px oklch(.15 0 0 / .035); 
+      --hero-bg:oklch(from #151514 l c h); 
+      --hero-fg:oklch(from #F8F6F2 l c h); 
+      --hero-muted:oklch(.78 .005 80); 
+      --hero-border:oklch(.28 .004 80); 
+      --dice-shadow:0 8px 12px oklch(.06 0 0 / .18); 
+      --hero-accent-mint:oklch(from #55D6B5 l c h); 
+      --hero-accent-orange:oklch(from #FF9800 l c h);
+      --decor-mint:oklch(.62 .145 168); 
+      --decor-red:oklch(58.048% 0.17104 23.351); 
+      --decor-orange:oklch(.68 .18 58);
+      --decor-yellow:oklch(.76 .16 88); 
+      --decor-teal:oklch(53.464% 0.08345 194.988); 
+      --decor-opacity:.32; 
+      --decor-opacity-strong:.44;
 }
 @layer base { *{border-color:var(--border);letter-spacing:0} body{margin:0;background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;-webkit-font-smoothing:antialiased} h1,h2,h3,h4{font-family:var(--font-display)} button,a,input,select,textarea{-webkit-tap-highlight-color:transparent} button{cursor:pointer} input,select,textarea{font:inherit} ::selection{background:var(--mint)} }
 .brand {display:flex;align-items:center;gap:20px}.brand-word{position:relative;font-family:var(--font-display);font-weight:800;font-size:35px;line-height:1}.brand-word svg{position:absolute;width:18px;top:-12px;left:57px;fill:currentColor}.brand-byline{font-size:5px;font-weight:800;margin-top:5px}.brand-divider{height:31px;width:1px;background:currentColor;opacity:.2}.brand-name{font-size:12px;font-weight:800;letter-spacing:1.4px}.brand-logo{height:44px;width:auto;max-width:148px;object-fit:contain}.admin-sidebar .brand-logo,.tv-header .brand-logo{filter:brightness(0) invert(1)}
@@ -34,7 +69,35 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
 /* Shared theme roles; TV intentionally keeps its own bright learning surfaces. */
-.dark{--background:oklch(from #101010 l c h);--foreground:oklch(from #FFFFFF l c h);--card:oklch(from #303030 l c h);--secondary:oklch(.24 .003 80);--muted:oklch(.23 .003 80);--muted-foreground:oklch(from #D0D0D0 l c h);--border:oklch(from #858585 l c h);--border-hover:oklch(from #A5A5A5 l c h);--divider:oklch(from #666666 l c h);--input:oklch(from #292929 l c h);--mint-soft:oklch(.28 .045 170);--orange-soft:oklch(.29 .05 70);--red-soft:oklch(.28 .06 29);--success:oklch(.8 .123 171);--dark-border:oklch(from #858585 l c h);--shadow-soft:0 5px 22px oklch(.04 0 0 / .38);--hero-bg:oklch(from #F2F9F6 l c h);--hero-fg:oklch(from #141413 l c h);--hero-muted:oklch(.38 .01 165);--hero-border:oklch(.84 .03 168);--hero-accent-mint:oklch(.62 .145 168);--hero-accent-orange:oklch(.68 .18 58);--decor-mint:oklch(.82 .135 168);--decor-red:oklch(.74 .19 26);--decor-orange:oklch(.82 .165 62);--decor-yellow:oklch(.88 .15 92);--decor-teal:oklch(.78 .12 195);--decor-opacity:.38;--decor-opacity-strong:.56}
+.dark{--background:oklch(from #111827 l c h);
+  --foreground:oklch(from #FFFFFF l c h);
+  --card:oklch(from #1E293B l c h);
+  --secondary:oklch(.24 .003 80);
+  --muted:oklch(.23 .003 80);
+  --muted-foreground:oklch(from #D0D0D0 l c h);
+  --border:oklch(from #111827 l c h);
+  --border-hover:oklch(from #393535 l c h);
+  --divider:oklch(from #9a9292 l c h);
+  --input:oklch(from #292929 l c h);
+  --mint-soft:#397568;
+  --orange-soft:#B89562;
+  --red-soft:oklch(57.47% 0.17421 30.615);
+  --success:oklch(0% 0 0);
+  --dark-border:oklch(from #f83737 l c h);
+  --shadow-soft:0 5px 22px oklch(.04 0 0 / .38);
+  --hero-bg:oklch(from #E8F2EF l c h);
+  --hero-fg:oklch(from #141413 l c h);
+  --hero-muted:oklch(30.513% 0.06871 156.241);
+  --hero-border:oklch(.84 .03 168);
+  --hero-accent-mint:oklch(.62 .145 168);
+  --hero-accent-orange:oklch(.68 .18 58);
+  --decor-mint:oklch(.82 .135 168);
+  --decor-red:oklch(59.896% 0.21532 28.57);
+  --decor-orange:oklch(.82 .165 62);
+  --decor-yellow:oklch(.88 .15 92);
+  --decor-teal:oklch(.78 .12 195);
+  --decor-opacity:.38;
+  --decor-opacity-strong:.56}
 .dark .app-header .brand-logo,.dark [data-slot="sheet-content"] .brand-logo{filter:brightness(0) invert(1)}
 .thrive-decorations{position:fixed;inset:0;pointer-events:none;z-index:-1;overflow:hidden}
 .decor-item{position:absolute;opacity:var(--decor-opacity);animation:decor-fade .7s ease both}
@@ -87,7 +150,7 @@
 
 /* Explicit surface and state borders, shared by actual rendered controls. */
 .dark .learning-card,.dark .comment-bubble,.dark .kpi-card,.dark .chart-panel,.dark .table-container,.dark .search-box{border-color:var(--border)}
-.dark .learning-card{background:#303030;box-shadow:0 5px 22px oklch(.04 0 0 / .38)}
+.dark .learning-card{background:#1e293b;box-shadow:0 5px 22px oklch(.04 0 0 / .38)}
 .dark .learning-card-top{border-bottom-color:#666666}
 .dark .learning-actions,.dark .learning-content .word-side,.dark .discoveries .explanation,.dark .conversation-page .explanation{border-color:#666666}
 .dark .search-box,.dark .comment-composer textarea,.dark .comments-heading select,.dark .form-field input,.dark .form-field textarea,.dark .form-field select,.dark .date-control input{background:#292929;border-color:#777777}

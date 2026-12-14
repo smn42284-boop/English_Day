@@ -5,6 +5,17 @@ const postSchema = z.object({ id: z.string(), content: z.string(), category: z.e
 const commentSchema = z.object({ id: z.string(), postId: z.string(), name: z.string(), department: z.string(), initials: z.string(), text: z.string(), date: z.string(), likes: z.number().nonnegative(), liked: z.boolean(), hidden: z.boolean() });
 const statsSchema = z.object({ participants: z.number().int().nonnegative(), expressions: z.number().int().nonnegative(), reactions: z.number().int().nonnegative() });
 export interface DisplayPayload { posts: LearningContent[]; comments: CommunityComment[]; stats: z.infer<typeof statsSchema>; updatedAt: string; source: 'demo' | 'live'; }
+export interface DisplaySelection { mode:'automatic'|'manual'; contentId?:string }
+export interface LiveDisplayResponse {
+  displayDate:string;
+  word:LearningContent|null;
+  phrase:LearningContent|null;
+  wordSelection:DisplaySelection;
+  phraseSelection:DisplaySelection;
+  comments:CommunityComment[];
+  statistics:{ participants:number; sharedExpressions:number; reactions:number };
+  updatedAt:string;
+}
 export function demoDisplay(posts: LearningContent[], comments: CommunityComment[]): DisplayPayload {
   const published = posts.filter(p => p.status === 'Published');
   const approved = comments.filter(c => !c.hidden && published.some(p => p.id === c.postId));
@@ -22,8 +33,32 @@ export function parseDisplayPayload(value: unknown): DisplayPayload {
 export async function refreshDisplayPayload(endpoint: string, posts: LearningContent[], comments: CommunityComment[]): Promise<DisplayPayload> {
   if (!endpoint) return demoDisplay(posts, comments);
   const url = new URL(endpoint, window.location.origin);
-  if (url.protocol !== 'https:' && url.origin !== window.location.origin) throw new Error('The display API must use HTTPS.');
-  const response = await fetch(url, { signal: AbortSignal.timeout(10000), credentials: 'omit', cache: 'no-store' });
-  if (!response.ok) throw new Error('Display data is temporarily unavailable.');
-  return parseDisplayPayload(await response.json());
+  const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]']);
+  if (url.protocol !== 'https:' && !(import.meta.env.DEV && loopbackHosts.has(url.hostname.toLowerCase()))) {
+    throw new Error('The display API must use HTTPS outside local development.');
+  }
+  let response: Response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(10000), credentials: 'omit', cache: 'no-store' });
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : 'Network request failed.';
+    throw new Error(`Unable to reach the Display API at ${url.origin}: ${reason}`);
+  }
+  if (!response.ok) {
+    throw new Error(`Display API request failed with ${response.status} ${response.statusText || 'HTTP error'} at ${url.pathname}.`);
+  }
+  const live = await response.json() as LiveDisplayResponse;
+  const postsLive = [live.word, live.phrase].filter((post):post is LearningContent => post !== null).filter(post => post.status === 'Published');
+  const commentsLive = (live.comments ?? []).filter(comment => !comment.hidden && postsLive.some(post => post.id === comment.postId)).map(comment => ({ ...comment, liked:false }));
+  return {
+    posts:postsLive,
+    comments:commentsLive,
+    stats:{
+      participants:live.statistics.participants,
+      expressions:live.statistics.sharedExpressions,
+      reactions:live.statistics.reactions,
+    },
+    updatedAt:live.updatedAt,
+    source:'live',
+  };
 }

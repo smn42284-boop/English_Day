@@ -37,4 +37,12 @@ describe('GET /api/health', () => {
     assert.equal(response.status, 404);
     assert.match(body.error.message, /Route not found/);
   });
+
+  it('returns v1 health with in-memory repository status', async () => {
+    const response = await fetch(`${baseUrl}/api/v1/health`);
+    assert.equal(response.status, 200);
+    const body = await response.json() as { repository:string; cosmosEnabled:boolean };
+    assert.equal(body.repository, 'in-memory');
+    assert.equal(body.cosmosEnabled, false);
+  });
 });

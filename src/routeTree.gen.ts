@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as DisplayRouteImport } from './routes/display'
 import { Route as AdminActivitiesRouteImport } from './routes/admin.activities'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminDisplayRouteImport } from './routes/admin.display'
 import { Route as PostsIdRouteImport } from './routes/posts.$id'
 import { Route as AdminActivitiesIdRouteImport } from './routes/admin.activities_.$id'
 
@@ -36,6 +37,11 @@ const AdminDashboardRoute = AdminDashboardRouteImport.update({
   path: '/admin/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminDisplayRoute = AdminDisplayRouteImport.update({
+  id: '/admin/display',
+  path: '/admin/display',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PostsIdRoute = PostsIdRouteImport.update({
   id: '/posts/$id',
   path: '/posts/$id',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/display': typeof DisplayRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/display': typeof AdminDisplayRoute
   '/posts/$id': typeof PostsIdRoute
   '/admin/activities/$id': typeof AdminActivitiesIdRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/display': typeof DisplayRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/display': typeof AdminDisplayRoute
   '/posts/$id': typeof PostsIdRoute
   '/admin/activities/$id': typeof AdminActivitiesIdRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/display': typeof DisplayRoute
   '/admin/activities': typeof AdminActivitiesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/display': typeof AdminDisplayRoute
   '/posts/$id': typeof PostsIdRoute
   '/admin/activities_/$id': typeof AdminActivitiesIdRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/admin/activities'
     | '/admin/dashboard'
+    | '/admin/display'
     | '/posts/$id'
     | '/admin/activities/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/admin/activities'
     | '/admin/dashboard'
+    | '/admin/display'
     | '/posts/$id'
     | '/admin/activities/$id'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/display'
     | '/admin/activities'
     | '/admin/dashboard'
+    | '/admin/display'
     | '/posts/$id'
     | '/admin/activities_/$id'
   fileRoutesById: FileRoutesById
@@ -104,6 +116,7 @@ export interface RootRouteChildren {
   DisplayRoute: typeof DisplayRoute
   AdminActivitiesRoute: typeof AdminActivitiesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminDisplayRoute: typeof AdminDisplayRoute
   PostsIdRoute: typeof PostsIdRoute
   AdminActivitiesIdRoute: typeof AdminActivitiesIdRoute
 }
@@ -138,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/display': {
+      id: '/admin/display'
+      path: '/admin/display'
+      fullPath: '/admin/display'
+      preLoaderRoute: typeof AdminDisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/posts/$id': {
       id: '/posts/$id'
       path: '/posts/$id'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   DisplayRoute: DisplayRoute,
   AdminActivitiesRoute: AdminActivitiesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminDisplayRoute: AdminDisplayRoute,
   PostsIdRoute: PostsIdRoute,
   AdminActivitiesIdRoute: AdminActivitiesIdRoute,
 }
