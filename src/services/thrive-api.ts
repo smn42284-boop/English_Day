@@ -22,12 +22,10 @@ export const demoComments: CommunityComment[] = [
 ];
 export function chronological(posts: LearningContent[]) { return [...posts].sort((a,b)=>b.date.localeCompare(a.date) || (b.publishedAt??b.scheduledAt??'').localeCompare(a.publishedAt??a.scheduledAt??'')); }
 export function filterContent(posts: LearningContent[], filters: ContentFilters) { return chronological(posts).filter(p=>(!filters.search || `${p.content} ${p.definition}`.toLowerCase().includes(filters.search.toLowerCase())) && (!filters.category || p.category===filters.category) && (!filters.status || p.status===filters.status) && (!filters.start || p.date>=filters.start) && (!filters.end || p.date<=filters.end)); }
-export function validateSentence(sentence: string, target: string) { return sentence.toLowerCase().includes(target.toLowerCase()) ? null : "Your sentence doesn't include the word or phrase. Please try again."; }
 export function validateContent(input: ContentInput, _posts: LearningContent[], _editId?: string) { if(!input.content.trim() || !input.definition.trim() || !input.example.trim() || !input.date || (input.category==='WOD'&&!input.partOfSpeech.trim())) return 'Please complete all required fields.'; return null; }
 export function tvComments(comments: CommunityComment[]) { return [...comments].filter(c=>!c.hidden).sort((a,b)=>b.likes-a.likes || b.date.localeCompare(a.date)); }
 // Replace this adapter with the Node.js REST API. No network or persistence is implied.
 export const thriveApi = {
-  async addComment(text: string, target: string) { const error=validateSentence(text,target); if(error) throw new Error(error); return { text }; },
   async saveContent(input: ContentInput, posts: LearningContent[], editId?: string) { const error=validateContent(input,posts,editId); if(error) throw new Error(error); return input; },
   async refreshDisplay(posts: LearningContent[], comments: CommunityComment[]) { return {posts,comments}; },
 };

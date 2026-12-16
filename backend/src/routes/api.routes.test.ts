@@ -2,13 +2,14 @@ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import type { AddressInfo } from 'node:net';
 import { createApp } from '../app.js';
+import { InMemoryRepository } from '../repositories/in-memory.repository.js';
 
 describe('THRIVE in-memory API', () => {
   let server: ReturnType<ReturnType<typeof createApp>['listen']>;
   let baseUrl: string;
 
   before(async () => {
-    server = createApp().listen(0);
+    server = createApp(new InMemoryRepository()).listen(0);
     await new Promise<void>(resolve => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
   });
@@ -31,6 +32,46 @@ describe('THRIVE in-memory API', () => {
     assert.equal(missing.status, 422);
     const created = await fetch(`${baseUrl}/content/w1/comments`, { method:'POST', headers:{'content-type':'application/json'}, body:JSON.stringify({ text:'Plausible ideas improve our work.' }) });
     assert.equal(created.status, 201);
+
+    const wordResponse = await fetch(`${baseUrl}/admin/content`, {
+      method:'POST',
+      headers:{'content-type':'application/json'},
+      body:JSON.stringify({ content:'think', category:'WOD', partOfSpeech:'Verb', definition:'To use your mind.', example:'Think before you act.', date:'2026-12-16', action:'publishNow' }),
+    });
+    assert.equal(wordResponse.status, 201);
+    const word = await wordResponse.json() as { content:{ id:string } };
+    try {
+      const originalSentence = 'I thought about something.';
+      const variation = await fetch(`${baseUrl}/content/${word.content.id}/comments`, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({ text:originalSentence }),
+      });
+      assert.equal(variation.status, 201);
+      const saved = await variation.json() as { comment:{ text:string } };
+      assert.equal(saved.comment.text, originalSentence);
+
+      const paddedSentence = '  I thought about something.  ';
+      const paddedVariation = await fetch(`${baseUrl}/content/${word.content.id}/comments`, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({ text:paddedSentence }),
+      });
+      assert.equal(paddedVariation.status, 201);
+      assert.equal((await paddedVariation.json() as { comment:{ text:string } }).comment.text, paddedSentence);
+
+      const rejected = await fetch(`${baseUrl}/content/${word.content.id}/comments`, {
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({ text:'I enjoyed the meeting.' }),
+      });
+      assert.equal(rejected.status, 422);
+      const rejection = await rejected.json() as { error:{ code:string; message:string } };
+      assert.equal(rejection.error.code, 'COMMENT_TARGET_MISSING');
+      assert.ok(rejection.error.message.includes('“think”, “thinks”, “thinking”, or “thought”'));
+    } finally {
+      await fetch(`${baseUrl}/admin/content/${word.content.id}`, { method:'DELETE' });
+    }
   });
 
   it('returns an empty comment page for published content and 404 for unavailable content', async () => {

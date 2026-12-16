@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetDescription } from '@/components/ui/sheet';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { ThemeToggle, DecorativeBackground } from './theme';
-import type { ContentStatus } from '@/types/thrive';
+import { findCommentMatches } from '../../../backend/src/comments/comment-validation.js';
+import type { Category, ContentStatus } from '@/types/thrive';
 export function Brand(){const [logoAvailable,setLogoAvailable]=useState(true);return <div className="brand">{logoAvailable?<img src="/logo.png" alt="THRIVE" className="brand-logo" onError={()=>setLogoAvailable(false)}/>:<div><div className="brand-word">Thrive<svg viewBox="0 0 24 20" aria-hidden="true"><path d="M11 18C1 17 1 5 1 5c10-1 11 6 11 6S13 1 23 1c0 11-7 15-11 17Z"/></svg></div><div className="brand-byline">WITH COCA-COLA PINYA BEVERAGES MYANMAR</div></div>}<div className="brand-divider"/><span className="brand-name">MY ENGLISH DAY</span></div>}
 export function Avatar({initials='SN',tone='orange'}:{initials?:string;tone?:string}){return <div className={`profile-avatar avatar-${tone}`} aria-label={initials}>{initials}</div>}
 export function DemoBadge(){return <span className="demo-badge">SAMPLE DATA</span>}
@@ -19,6 +20,24 @@ export function EmployeeLayout({children}:{children:ReactNode}){const [menu,setM
 export function PageHeading({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="page-heading"><div className="min-w-0"><h1>{title}</h1><p>{description}</p></div>{action}</div>}
 export function Welcome(){return <div className="welcome-row"><div className="min-w-0"><div className="greeting">Hello, Su Myat Noe <span aria-hidden="true">☀</span></div><h1>Let’s grow a little today.</h1></div><div className="date-label"><CalendarDays className="size-3.5"/><span>Thursday, 3 December 2026</span></div></div>}
 export function AdminLayout({children,title}:{children:ReactNode;title:string}){const [collapsed,setCollapsed]=useState(false);const [drawer,setDrawer]=useState(false);const pathname=useRouterState({select:s=>s.location.pathname});const nav=<><div className="sidebar-caption">WORKSPACE</div><Link to="/admin/activities" className={pathname.startsWith('/admin/activities')?'active':''}><BookOpen/><span>Activities</span></Link><Link to="/admin/dashboard" className={pathname==='/admin/dashboard'?'active':''}><LayoutDashboard/><span>Report / Dashboard</span></Link><Link to="/admin/display" className={pathname==='/admin/display'?'active':''}><Monitor/><span>Display Management</span></Link><div className="sidebar-bottom"><Link to="/"><ArrowUpRight/><span>Employee website</span></Link><Link to="/display"><Monitor/><span>TV display</span></Link><Button variant="ghost" className="justify-start w-full mt-4" onClick={()=>toast('No active session. Entra ID sign-out will be connected later.')}><LogOut/>{!collapsed&&<span>Logout</span>}</Button></div></>;return <div className="admin-layout"><DecorativeBackground/><aside className={`admin-sidebar ${collapsed?'collapsed':''}`}><Brand/>{nav}</aside><div className="admin-body"><header className="admin-header"><div className="admin-header-title"><Button variant="ghost" size="icon" className="hidden md:inline-flex" aria-label={collapsed?'Expand sidebar':'Collapse sidebar'} onClick={()=>setCollapsed(!collapsed)}>{collapsed?<PanelLeftOpen/>:<PanelLeftClose/>}</Button><Button variant="ghost" size="icon" className="admin-mobile-nav" aria-label="Open admin navigation" onClick={()=>setDrawer(true)}><Menu/></Button><span>Workspace <span className="mx-2 opacity-40">/</span> <strong className="text-foreground font-medium">{title}</strong></span></div><div className="flex items-center gap-4"><span className="header-demo"><DemoBadge/></span><ThemeToggle/><Avatar initials="AD" tone="mint"/></div></header><main className="admin-main">{children}</main></div><Sheet open={drawer} onOpenChange={setDrawer}><SheetContent side="left"><SheetTitle>Admin workspace</SheetTitle><SheetDescription>THRIVE content management</SheetDescription><nav className="drawer-nav" onClick={()=>setDrawer(false)}>{nav}</nav></SheetContent></Sheet></div>}
-export function Highlight({text,target}:{text:string;target:string}){if(!target)return <>{text}</>;const escaped=target.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');const parts=text.split(new RegExp(`(${escaped})`,'gi'));return <>{parts.map((part,i)=>part.toLowerCase()===target.toLowerCase()?<span className="target-highlight" key={i}>{part}</span>:<span key={i}>{part}</span>)}</>}
+export function Highlight({text,target,category,partOfSpeech}:{text:string;target:string;category:Category;partOfSpeech:string}){
+ const matches=findCommentMatches(text,{content:target,category,partOfSpeech});
+ if(!matches.length)return <>{text}</>;
+ const ranges:{start:number;end:number}[]=[];
+ for(const match of matches){
+  const previous=ranges[ranges.length-1];
+  if(previous&&match.start<previous.end)previous.end=Math.max(previous.end,match.end);
+  else ranges.push({start:match.start,end:match.end});
+ }
+ let cursor=0;
+ const parts:ReactNode[]=[];
+ for(const [index,range] of ranges.entries()){
+  if(range.start>cursor)parts.push(<span key={`plain-${index}`}>{text.slice(cursor,range.start)}</span>);
+  parts.push(<span className="target-highlight" key={`match-${index}`}>{text.slice(range.start,range.end)}</span>);
+  cursor=range.end;
+ }
+ if(cursor<text.length)parts.push(<span key="plain-end">{text.slice(cursor)}</span>);
+ return <>{parts}</>;
+}
 export function formatDate(date:string){return new Date(date+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
 export function relativeDate(date:string){const minutes=Math.max(0,Math.floor((Date.now()-new Date(date).getTime())/60000));if(minutes<1)return 'Just now';if(minutes<60)return `${minutes} minutes ago`;if(minutes<1440)return `${Math.floor(minutes/60)} hours ago`;if(minutes<10080)return `${Math.floor(minutes/1440)} days ago`;return `${Math.floor(minutes/10080)} weeks ago`;}

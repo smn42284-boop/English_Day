@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { ThriveRepository } from '../repositories/repository.js';
 import { requireAdmin, requireEmployee } from '../auth/auth.middleware.js';
 import { PowerAutomatePublisher } from '../publication/power-automate.js';
+import { validateCommentSentence } from '../comments/comment-validation.js';
 import type { EmployeeIdentity } from '../domain/types.js';
 import type { Category, ContentStatus, LearningContent } from '../domain/types.js';
 import { validate } from '../middleware/validate.js';
@@ -149,19 +150,24 @@ export function apiRouter(repository: ThriveRepository, publisher: PowerAutomate
     } catch (error) { next(error); }
   });
 
-  const commentSchema = z.object({ text:z.string().trim().min(1).max(500) });
+  const commentSchema = z.object({ text:z.string().min(1).max(500).refine(text => text.trim().length > 0, 'Sentence is required.') });
   router.post('/content/:id/comments', requireEmployee, validate(commentSchema, 'body'), async (request, response, next) => {
     try {
       const body = request.body as z.infer<typeof commentSchema>;
       const id = routeParam(request,'id');
+      const content = await repository.getContent(id, employee(request).employeeId);
+      if (!content || content.status !== 'Published') {
+        response.status(404).json({ error:{ code:'NOT_FOUND', message:'Published content not found.', details:null, requestId:request.headers['x-request-id'] ?? null } });
+        return;
+      }
+      const validation = validateCommentSentence(body.text, content);
+      if (!validation.valid) {
+        response.status(422).json({ error:{ code:'COMMENT_TARGET_MISSING', message:validation.message, details:null, requestId:request.headers['x-request-id'] ?? null } });
+        return;
+      }
       const comment = await repository.createComment(id, body.text, employee(request));
       if (!comment) {
-        const content = await repository.getContent(id, employee(request).employeeId);
-        if (!content || content.status !== 'Published') {
-          response.status(404).json({ error:{ code:'NOT_FOUND', message:'Published content not found.', details:null, requestId:request.headers['x-request-id'] ?? null } });
-          return;
-        }
-        response.status(422).json({ error:{ code:'COMMENT_TARGET_MISSING', message:"Your sentence doesn't include the word or phrase. Please try again.", details:null, requestId:request.headers['x-request-id'] ?? null } });
+        response.status(409).json({ error:{ code:'COMMENT_NOT_SAVED', message:'Your sentence could not be saved. Please try again.', details:null, requestId:request.headers['x-request-id'] ?? null } });
         return;
       }
       response.status(201).json({ comment });

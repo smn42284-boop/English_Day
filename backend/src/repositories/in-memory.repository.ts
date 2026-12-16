@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import type { Activity, CommunityComment, EmployeeIdentity, LearningContent, DisplayConfiguration, DisplayResponse, DisplayComment } from '../domain/types.js';
 import type { ContentFilters, Page, ThriveRepository } from './repository.js';
+import { validateCommentSentence } from '../comments/comment-validation.js';
 
 interface RelationStore {
   postLikes: Set<string>;
@@ -171,7 +172,7 @@ export class InMemoryRepository implements ThriveRepository {
   async createComment(contentId: string, text: string, employee: EmployeeIdentity): Promise<CommunityComment | null> {
     const content = this.contents.find(item => item.id === contentId && item.status === 'Published');
     if (!content) return null;
-    if (!text.toLowerCase().includes(content.content.toLowerCase())) return null;
+    if (!validateCommentSentence(text, content).valid) return null;
     const comment: CommunityComment = { id:randomUUID(), postId:contentId, name:employee.displayName, department:employee.department, initials:initials(employee.displayName), text, date:new Date().toISOString(), likes:0, liked:false, hidden:false };
     this.comments.unshift(comment);
     this.recordActivity(employee.employeeId, contentId, 'Comments', text);

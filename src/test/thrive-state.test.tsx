@@ -33,11 +33,11 @@ describe('THRIVE entry relationships', () => {
     expect(comment?.postId).toBe('w1');
     expect(result.current.comments.filter(c => c.postId === 'p1').some(c => c.id === comment?.id)).toBe(false);
   });
-  it('does not append invalid comments as successful submissions', async () => {
+  it('preserves the original sentence in prototype comments', async () => {
     const { result } = renderHook(useThrive, { wrapper: ThriveProvider });
-    const count = result.current.comments.length;
-    await act(async () => { await expect(result.current.addComment('w1', 'Hello team')).rejects.toThrow("Your sentence doesn't include the word or phrase. Please try again."); });
-    expect(result.current.comments.length).toBe(count);
+    const sentence = '  The plan seems plausible.  ';
+    await act(async () => { await result.current.addComment('w1', sentence); });
+    expect(result.current.comments.find(comment => comment.text === sentence)?.text).toBe(sentence);
   });
   it('clears the previous scheduled time when changing an entry to Publish Now', () => {
     const first = demoPosts[0]; if (!first) throw new Error('Missing fixture');

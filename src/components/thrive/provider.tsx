@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 import { toast } from 'sonner';
 import { ApiError, thriveApiClient } from '@/services/api-client';
 import { demoPosts, demoComments } from '@/services/thrive-api';
-import { validateSentence, validateContent } from '@/services/thrive-api';
+import { validateContent } from '@/services/thrive-api';
 import { applyContentInput, preparePublication } from '@/services/publishing';
 import type { LearningContent, CommunityComment, Activity, ContentInput, ActivityType } from '@/types/thrive';
 interface AppState { posts: LearningContent[]; comments: CommunityComment[]; activities: Activity[]; loading:boolean; error:string; refresh:()=>Promise<void>; favorite: (id:string)=>void; likePost: (id:string)=>void; likeComment:(id:string)=>void; addComment:(id:string,text:string)=>Promise<void>; saveContent:(input:ContentInput,id?:string)=>Promise<string>; deleteContent:(id:string)=>void; publish:(id:string)=>void; moderate:(id:string,action:'hide'|'restore'|'delete')=>void; }
@@ -31,7 +31,15 @@ export function ThriveProvider({children}:{children:ReactNode}) {
  const favorite=async(id:string)=>{const post=posts.find(p=>p.id===id);if(!post)return;try{const result=post.favorite?await thriveApiClient.unfavorite(id):await thriveApiClient.favorite(id);setPosts(ps=>ps.map(p=>p.id===id?{...p,favorite:result.favorite}:p));await refresh();toast.success(result.favorite?'Added to favorites':'Removed from favorites');}catch(e){toast.error(e instanceof Error?e.message:'Unable to update favorite.');}};
  const likePost=async(id:string)=>{const post=posts.find(p=>p.id===id);if(!post)return;try{const result=post.liked?await thriveApiClient.unlikePost(id):await thriveApiClient.likePost(id);setPosts(ps=>ps.map(p=>p.id===id?{...p,liked:result.liked,likes:result.likes}:p));}catch(e){toast.error(e instanceof Error?e.message:'Unable to update like.');}};
  const likeComment=async(id:string)=>{const comment=comments.find(c=>c.id===id);if(!comment)return;try{const result=comment.liked?await thriveApiClient.unlikeComment(id):await thriveApiClient.likeComment(id);setComments(cs=>cs.map(c=>c.id===id?{...c,liked:result.liked,likes:result.likes}:c));}catch(e){toast.error(e instanceof Error?e.message:'Unable to update like.');}};
- const addComment=async(id:string,text:string)=>{const post=posts.find(p=>p.id===id);if(!post)throw new Error('Content is no longer available.');try{if(testMode)throw new Error('TEST_OFFLINE_FALLBACK');const result=await thriveApiClient.addComment(id,text);setComments(cs=>[result.comment,...cs]);toast.success('Your sentence has been shared!');await refresh();}catch(e){const validation=validateSentence(text,post.content);if(validation)throw new Error(validation);const comment:CommunityComment={id:crypto.randomUUID(),postId:id,name:'Su Myat Noe',department:'People Team',initials:'SN',text,date:new Date().toISOString(),likes:0,liked:false,hidden:false};setComments(cs=>[comment,...cs]);toast.success('Your sentence has been shared!');}};
+ const addComment=async(id:string,text:string)=>{
+  if(!posts.some(post=>post.id===id))throw new Error('Content is no longer available.');
+  if(testMode){
+   const comment:CommunityComment={id:crypto.randomUUID(),postId:id,name:'Su Myat Noe',department:'People Team',initials:'SN',text,date:new Date().toISOString(),likes:0,liked:false,hidden:false};
+   setComments(cs=>[comment,...cs]);toast.success('Your sentence has been shared!');return;
+  }
+  const result=await thriveApiClient.addComment(id,text);
+  setComments(cs=>[result.comment,...cs]);toast.success('Your sentence has been shared!');await refresh();
+ };
  const saveContent=async(input:ContentInput,id?:string)=>{
   try {
     if(testMode)throw new Error('TEST_OFFLINE_FALLBACK');

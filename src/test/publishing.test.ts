@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { preparePublication, prepareContentEdit, scheduledInstant, yangonDateTime, publicationNotificationEvent } from '@/services/publishing';
-import { demoPosts, validateContent, thriveApi } from '@/services/thrive-api';
+import { demoPosts, validateContent } from '@/services/thrive-api';
 import { learningEntryUrl, renderOutlookNotification } from '@/services/outlook-template';
 import type { ContentInput } from '@/types/thrive';
 const input: ContentInput = { content: 'Confidence', category: 'WOD', pronunciation: '/test/', partOfSpeech: 'Noun', definition: 'Belief in your ability.', example: 'Confidence grows with practice.', date: '2026-12-06', status: 'Draft' };
@@ -19,7 +19,6 @@ describe('Myanmar publication workflow', () => {
   it('saves drafts without publication events', () => { expect(preparePublication(input, 'later', '15:00', true, now).status).toBe('Draft'); });
   it('does not create an Outlook event for scheduled content', () => { const first = demoPosts[0]; if (!first) throw new Error('Missing fixture'); expect(publicationNotificationEvent({ ...first, status: 'Scheduled' }, 'Draft')).toBeNull(); });
   it('creates an idempotent event only on actual publication', () => { const first = demoPosts[0]; if (!first) throw new Error('Missing fixture'); const published = { ...first, publishedAt: now.toISOString() }; expect(publicationNotificationEvent(published, 'Scheduled')).toEqual({ type: 'content.published', contentId: 'w1', publishedAt: now.toISOString(), idempotencyKey: 'publication:w1:2026-12-05T03:00:00.000Z' }); expect(publicationNotificationEvent(published, 'Published')).toBeNull(); });
-  it('keeps backend validation rejection out of successful comment results', async () => { await expect(thriveApi.addComment('Hello everyone', 'Confidence')).rejects.toThrow("Your sentence doesn't include the word or phrase. Please try again."); });
 });
 describe('Outlook publication template', () => {
   const palette = { background: '#F8F6F2', card: '#FFFFFF', ink: '#080808', red: '#F3261E', mint: '#55D6B5', orange: '#FF9800' };

@@ -28,7 +28,7 @@ export function createRepository(): ThriveRepository {
   return new InMemoryRepository(storageFile);
 }
 
-export function createApp() {
+export function createApp(repository: ThriveRepository = createRepository()) {
   const app = express();
 
   app.disable('x-powered-by');
@@ -47,7 +47,7 @@ export function createApp() {
   app.use(requestLogger);
   app.use(attachIdentity(env));
   app.use(healthRouter);
-  app.use('/api/v1', apiRouter(createRepository(), new PowerAutomatePublisher(env)));
+  app.use('/api/v1', apiRouter(repository, new PowerAutomatePublisher(env)));
   app.use(notFoundHandler);
   app.use(errorHandler);
 
