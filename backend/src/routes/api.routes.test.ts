@@ -1,15 +1,26 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import type { AddressInfo } from 'node:net';
+import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT, type JWTVerifyGetKey } from 'jose';
 import { createApp } from '../app.js';
+import type { AuthEnvironment } from '../auth/auth.middleware.js';
+import { env } from '../config/env.js';
 import { InMemoryRepository } from '../repositories/in-memory.repository.js';
+
+const mockAuthEnvironment: AuthEnvironment = {
+  ...env,
+  NODE_ENV: 'test',
+  entraEnabled: false,
+  devAuthEnabled: true,
+  devAdmin: true,
+};
 
 describe('THRIVE in-memory API', () => {
   let server: ReturnType<ReturnType<typeof createApp>['listen']>;
   let baseUrl: string;
 
   before(async () => {
-    server = createApp(new InMemoryRepository()).listen(0);
+    server = createApp(new InMemoryRepository(), { authEnvironment:mockAuthEnvironment }).listen(0);
     await new Promise<void>(resolve => server.once('listening', resolve));
     baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
   });
@@ -167,5 +178,164 @@ describe('THRIVE in-memory API', () => {
     const resetPayload = await (await fetch(`${baseUrl}/display?displayDate=${date}`)).json() as { word:{id:string}|null; phrase:{id:string}|null };
     assert.equal(resetPayload.word?.id, 'w1');
     assert.equal(resetPayload.phrase?.id, 'p2');
+  });
+});
+
+describe('Entra access-token authentication', () => {
+  const tenantId = '11111111-2222-4333-8444-555555555555';
+  const issuer = `https://login.microsoftonline.com/${tenantId}/v2.0`;
+  const audience = 'api://thrive-test';
+  const requiredScope = 'access_as_user';
+  const adminRole = 'THRIVE.Admin';
+  const entraAuthEnvironment: AuthEnvironment = {
+    NODE_ENV: 'test',
+    entraEnabled: true,
+    entraTenantId: tenantId,
+    entraApiAudience: audience,
+    entraIssuer: issuer,
+    entraRequiredScope: requiredScope,
+    entraAdminRole: adminRole,
+    devAuthEnabled: false,
+    devEmployeeId: 'mock-employee',
+    devEmployeeName: 'Mock Employee',
+    devEmployeeDepartment: 'Test',
+    devAdmin: true,
+  };
+
+  let server: ReturnType<ReturnType<typeof createApp>['listen']>;
+  let baseUrl: string;
+  let signingKey: CryptoKey;
+  let otherSigningKey: CryptoKey;
+  let keyResolver: JWTVerifyGetKey;
+
+  before(async () => {
+    const signingPair = await generateKeyPair('RS256');
+    const otherPair = await generateKeyPair('RS256');
+    signingKey = signingPair.privateKey;
+    otherSigningKey = otherPair.privateKey;
+    const publicJwk = await exportJWK(signingPair.publicKey);
+    publicJwk.kid = 'test-key';
+    publicJwk.alg = 'RS256';
+    publicJwk.use = 'sig';
+    keyResolver = createLocalJWKSet({ keys:[publicJwk] });
+
+    server = createApp(new InMemoryRepository(), {
+      authEnvironment:entraAuthEnvironment,
+      keyResolver,
+    }).listen(0);
+    await new Promise<void>(resolve => server.once('listening', resolve));
+    baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/v1`;
+  });
+
+  after(async () => {
+    await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  });
+
+  async function makeToken(options: {
+    audience?: string;
+    issuer?: string;
+    tenant?: string;
+    expiration?: number;
+    scope?: string;
+    roles?: string[];
+    signer?: CryptoKey;
+  } = {}) {
+    return new SignJWT({
+      tid:options.tenant ?? tenantId,
+      oid:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee',
+      ...(options.scope !== undefined ? { scp:options.scope } : {}),
+      ...(options.roles ? { roles:options.roles } : {}),
+      name:'Trusted Test User',
+      department:'Testing',
+    })
+      .setProtectedHeader({ alg:'RS256', kid:'test-key', typ:'JWT' })
+      .setIssuer(options.issuer ?? issuer)
+      .setAudience(options.audience ?? audience)
+      .setIssuedAt()
+      .setExpirationTime(options.expiration ?? Math.floor(Date.now() / 1000) + 300)
+      .sign(options.signer ?? signingKey);
+  }
+
+  function get(path: string, token?: string) {
+    return fetch(`${baseUrl}${path}`, token ? { headers:{ authorization:`Bearer ${token}` } } : undefined);
+  }
+
+  it('returns 401 for missing or malformed bearer tokens and keeps public endpoints public', async () => {
+    assert.equal((await get('/me')).status, 401);
+    assert.equal((await get('/admin/dashboard')).status, 401);
+    assert.equal((await get('/me', 'not-a-jwt')).status, 401);
+    assert.equal((await get('/health', 'not-a-jwt')).status, 200);
+    assert.equal((await get('/display', 'not-a-jwt')).status, 200);
+  });
+
+  it('rejects invalid signatures, expired tokens, incorrect audiences, and incorrect issuers', async () => {
+    const invalidSignature = await makeToken({ signer:otherSigningKey });
+    const expired = await makeToken({ expiration:Math.floor(Date.now() / 1000) - 60 });
+    const wrongAudience = await makeToken({ audience:'api://wrong-audience' });
+    const wrongIssuer = await makeToken({ issuer:'https://login.microsoftonline.com/aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee/v2.0' });
+    const wrongTenant = await makeToken({ tenant:'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee' });
+
+    for (const token of [invalidSignature, expired, wrongAudience, wrongIssuer, wrongTenant]) {
+      assert.equal((await get('/me', token)).status, 401);
+    }
+  });
+
+  it('attaches identity from a valid employee token and denies administrator access', async () => {
+    const token = await makeToken({ scope:requiredScope });
+    const profileResponse = await get('/me', token);
+    assert.equal(profileResponse.status, 200);
+    assert.deepEqual(await profileResponse.json(), {
+      employeeId:`${tenantId}:aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee`,
+      displayName:'Trusted Test User',
+      department:'Testing',
+      roles:['employee'],
+    });
+    assert.equal((await get('/admin/dashboard', token)).status, 403);
+  });
+
+  it('requires the configured employee scope', async () => {
+    const token = await makeToken();
+    assert.equal((await get('/me', token)).status, 403);
+  });
+
+  it('authorizes a trusted administrator application role', async () => {
+    const token = await makeToken({ scope:requiredScope, roles:[adminRole] });
+    assert.equal((await get('/admin/dashboard', token)).status, 200);
+  });
+
+  it('does not attach mock identity in production even if explicitly requested', async () => {
+    const productionMockEnvironment: AuthEnvironment = {
+      ...mockAuthEnvironment,
+      NODE_ENV:'production',
+      devAuthEnabled:true,
+    };
+    const productionServer = createApp(new InMemoryRepository(), {
+      authEnvironment:productionMockEnvironment,
+    }).listen(0);
+    await new Promise<void>(resolve => productionServer.once('listening', resolve));
+    const productionBaseUrl = `http://127.0.0.1:${(productionServer.address() as AddressInfo).port}/api/v1`;
+    try {
+      assert.equal((await fetch(`${productionBaseUrl}/me`)).status, 401);
+    } finally {
+      await new Promise<void>((resolve, reject) => productionServer.close(error => error ? reject(error) : resolve()));
+    }
+  });
+
+  it('does not treat DEV_ADMIN as authentication when development mock auth is disabled', async () => {
+    const noMockServer = createApp(new InMemoryRepository(), {
+      authEnvironment:{
+        ...mockAuthEnvironment,
+        NODE_ENV:'development',
+        devAuthEnabled:false,
+        devAdmin:true,
+      },
+    }).listen(0);
+    await new Promise<void>(resolve => noMockServer.once('listening', resolve));
+    const noMockBaseUrl = `http://127.0.0.1:${(noMockServer.address() as AddressInfo).port}/api/v1`;
+    try {
+      assert.equal((await fetch(`${noMockBaseUrl}/me`)).status, 401);
+    } finally {
+      await new Promise<void>((resolve, reject) => noMockServer.close(error => error ? reject(error) : resolve()));
+    }
   });
 });
